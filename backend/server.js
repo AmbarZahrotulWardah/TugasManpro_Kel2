@@ -65,12 +65,54 @@ app.post("/api/pemasukan", upload.single("foto"), (req, res) => {
 });
 
 // ---------- Pengeluaran ----------
+app.post("/api/pengeluaran/klasifikasi", async (req, res) => {
+  const { keterangan } = req.body;
+  if (!keterangan || !keterangan.trim()) {
+    return res.status(400).json({ message: "Keterangan tidak boleh kosong" });
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000); // 3 detik timeout
+
+    const aiRes = await fetch("http://127.0.0.1:8000/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keterangan: keterangan.trim() }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    if (!aiRes.ok) {
+      const err = await aiRes.json().catch(() => ({}));
+      return res.status(aiRes.status).json({ message: err.detail || "Gagal memproses klasifikasi AI" });
+    }
+
+    const data = await aiRes.json();
+    res.json({
+      kategori: data.kategori,
+      confidence: data.confidence,
+    });
+  } catch (err) {
+    // Graceful error: jika AI service offline / timeout
+    if (err.cause?.code === "ECONNREFUSED" || err.message?.includes("fetch failed")) {
+      console.warn("[AI Service Offline] Port 8000 belum aktif. Pastikan uvicorn di folder ai_service sudah dijalankan.");
+    } else {
+      console.error("[AI Service Error]:", err.message);
+    }
+    res.status(503).json({
+      message: "Layanan klasifikasi AI belum aktif di port 8000",
+      offline: true,
+    });
+  }
+});
+
 app.post("/api/pengeluaran", (req, res) => {
-  const { kategori, jumlah } = req.body;
+  const { kategori, jumlah, keterangan } = req.body;
   if (!kategori || !(+jumlah > 0))
     return res.status(400).json({ message: "Data tidak valid" });
-  db.prepare("INSERT INTO pengeluaran(kategori,jumlah) VALUES(?,?)")
-    .run(kategori, +jumlah);
+  db.prepare("INSERT INTO pengeluaran(kategori,jumlah,keterangan) VALUES(?,?,?)")
+    .run(kategori, +jumlah, (keterangan || "").trim());
   res.json({ ok: true });
 });
 

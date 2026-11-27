@@ -17,6 +17,8 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   Map? d;
   String nama = '';
+  String? error;
+  bool loading = true;
 
   @override
   void initState() {
@@ -24,17 +26,57 @@ class _DashboardPageState extends State<DashboardPage> {
     muat();
   }
 
+  Future<void> keluar() async {
+    final konfirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Keluar dari Akun?'),
+        content: const Text('Anda harus login kembali untuk mengakses data.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            style: TextButton.styleFrom(foregroundColor: maroon),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (konfirm == true) {
+      final p = await SharedPreferences.getInstance();
+      await p.clear();
+      if (mounted) {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()));
+      }
+    }
+  }
+
   Future<void> muat() async {
+    setState(() {
+      loading = true;
+      error = null;
+    });
     try {
       final p = await SharedPreferences.getInstance();
       nama = p.getString('nama') ?? '';
       final r = await Api.get('/dashboard');
       if (mounted) setState(() => d = r);
-    } catch (_) {
-      // token kedaluwarsa -> kembali ke login
+    } on AuthException catch (e) {
+      // Sesi berakhir / token tidak valid -> hapus token & kembali ke login
       final p = await SharedPreferences.getInstance();
       await p.clear();
-      if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()));
+      if (mounted) {
+        pesan(context, e.message);
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()));
+      }
+    } catch (e) {
+      // Error jaringan / server mati -> JANGAN hapus token! Tampilkan error & tombol Coba Lagi
+      if (mounted) {
+        setState(() => error = e.toString().replaceAll('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
   }
 
@@ -73,14 +115,62 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (d == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (loading && d == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (error != null && d == null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.cloud_off, size: 64, color: maroon),
+                  const SizedBox(height: 16),
+                  const Text('Gagal Memuat Data', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Text(error!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+                  const SizedBox(height: 24),
+                  tombol('COBA LAGI', muat),
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    onPressed: keluar,
+                    icon: const Icon(Icons.logout, size: 16, color: maroon),
+                    label: const Text('Keluar ke Halaman Login', style: TextStyle(color: maroon)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: muat,
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            Text('Lapau Khinara', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text('Halo, Kak $nama', style: const TextStyle(fontSize: 12)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Lapau Khinara', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text('Halo, Kak $nama', style: const TextStyle(fontSize: 12)),
+                  ],
+                ),
+                IconButton(
+                  tooltip: 'Keluar',
+                  icon: const Icon(Icons.logout, color: maroon),
+                  onPressed: keluar,
+                ),
+              ],
+            ),
             const SizedBox(height: 14),
             Row(children: [
               kotak('OMZET', d!['omzet']),

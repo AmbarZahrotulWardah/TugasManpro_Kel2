@@ -16,18 +16,30 @@ class _LoginPageState extends State<LoginPage> {
   bool sembunyi = true, loading = false;
 
   Future<void> masuk() async {
+    final username = user.text.trim();
+    final password = pass.text;
+
+    if (username.isEmpty || password.isEmpty) {
+      pesan(context, 'Username dan password wajib diisi');
+      return;
+    }
+
     setState(() => loading = true);
     try {
-      final d = await Api.post('/login', {'username': user.text, 'password': pass.text});
+      final d = await Api.post('/login', {'username': username, 'password': password});
       final p = await SharedPreferences.getInstance();
       await p.setString('token', d['token']);
       await p.setString('nama', d['nama']);
       if (!mounted) return;
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const DashboardPage()));
     } catch (e) {
-      if (mounted) pesan(context, e.toString().replaceAll('Exception: ', ''));
+      if (mounted) {
+        final err = e.toString().replaceAll('Exception: ', '').replaceAll('AuthException: ', '');
+        pesan(context, err);
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
-    if (mounted) setState(() => loading = false);
   }
 
   @override

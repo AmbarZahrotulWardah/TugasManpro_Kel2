@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS pengeluaran(
   id INTEGER PRIMARY KEY,
   kategori TEXT,
   jumlah INTEGER,
+  keterangan TEXT,
   tanggal TEXT DEFAULT (date('now','localtime'))
 );
 CREATE TABLE IF NOT EXISTS kasbon(
@@ -32,6 +33,13 @@ CREATE TABLE IF NOT EXISTS kasbon(
   lunas INTEGER DEFAULT 0
 );
 `);
+
+// Migrasi aman untuk database yang sudah ada: tambahkan kolom keterangan jika belum ada
+try {
+  db.exec("ALTER TABLE pengeluaran ADD COLUMN keterangan TEXT DEFAULT ''");
+} catch (_) {
+  // Kolom sudah ada, abaikan
+}
 
 // User awal: username "mita", password "rahasia123"
 if (!db.prepare("SELECT 1 FROM users WHERE username='mita'").get()) {

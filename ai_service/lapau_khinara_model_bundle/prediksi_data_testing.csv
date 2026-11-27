@@ -1,0 +1,60 @@
+keterangan,kategori_aktual,kategori_prediksi,confidence,benar
+Membeli kecap manis untuk mi goreng,Bahan Baku,Bahan Baku,0.5071907504786274,True
+Membeli bumbu giling untuk masakan,Bahan Baku,Bahan Baku,0.5040947028830748,True
+Membayar ongkos antar gas LPG ke kedai,Transportasi,Transportasi,0.6198714889769624,True
+Membayar biaya antar galon air,Transportasi,Transportasi,0.40989473406829924,True
+Membayar ongkos kirim minyak goreng,Transportasi,Transportasi,0.8041160109790831,True
+Membeli es batu untuk persediaan minuman,Bahan Baku,Bahan Baku,0.5593947468932905,True
+Membeli buku kuitansi pembayaran,Lain-lain,Lain-lain,0.5495590666445849,True
+Membeli bawang merah dan bawang putih,Bahan Baku,Bahan Baku,0.33735790048842107,True
+Membeli perlengkapan untuk membungkus pesanan pelanggan,Perlengkapan,Perlengkapan,0.5096091897975253,True
+Membeli pewangi ruangan kedai,Kebersihan,Operasional,0.49212572514153313,False
+Membeli sabun pencuci wadah makanan,Kebersihan,Perlengkapan,0.3351517421717852,False
+Membayar jasa antar belanjaan dari pasar,Transportasi,Transportasi,0.6145119480492969,True
+Membeli tutup wadah makanan,Perlengkapan,Perlengkapan,0.5085870455759162,True
+Membeli stempel untuk keperluan administrasi,Lain-lain,Lain-lain,0.5757678291849025,True
+Membeli perlengkapan kantor sederhana,Lain-lain,Lain-lain,0.4403749943453203,True
+Membeli kantong kresek untuk pesanan,Perlengkapan,Perlengkapan,0.42890338833900027,True
+Membeli bahan masakan untuk menu gulai hari ini,Bahan Baku,Bahan Baku,0.651326569498041,True
+Membeli bungkus take away,Perlengkapan,Perlengkapan,0.43155243664272597,True
+Membeli mi untuk mi goreng,Bahan Baku,Bahan Baku,0.5425535878194656,True
+Membeli tepung beras untuk adonan gorengan,Bahan Baku,Bahan Baku,0.4079891216035606,True
+Membeli penggaris untuk administrasi,Lain-lain,Lain-lain,0.7034731522367621,True
+Membeli perlengkapan kebersihan kedai,Kebersihan,Operasional,0.3279283555122341,False
+Membeli kemoceng untuk membersihkan kedai,Kebersihan,Kebersihan,0.5205938394670662,True
+Membeli perlengkapan kemasan makanan dan minuman,Perlengkapan,Perlengkapan,0.47314231862285816,True
+Membeli gas LPG tiga kilogram,Operasional,Operasional,0.6491480876624175,True
+Membeli isi ulang sabun cuci tangan,Kebersihan,Kebersihan,0.5691556054265414,True
+Membeli beras untuk persediaan kedai,Bahan Baku,Bahan Baku,0.2661726261171499,True
+Membayar biaya operasional tempat usaha,Operasional,Operasional,0.4800837799460782,True
+Memperbaiki keran air kedai,Operasional,Operasional,0.6678865023779205,True
+Membeli perlengkapan pendukung operasional harian,Operasional,Lain-lain,0.3440059134941369,False
+Membeli minyak goreng untuk menggoreng,Bahan Baku,Bahan Baku,0.37650329323913556,True
+Membeli buku agenda untuk jadwal kedai,Lain-lain,Lain-lain,0.4772701564841654,True
+Membeli kemasan untuk lontong gulai,Perlengkapan,Perlengkapan,0.3838287080016901,True
+Membeli pengharum toilet,Kebersihan,Kebersihan,0.27237095824498153,True
+Membeli plastik ukuran kecil untuk sambal,Perlengkapan,Perlengkapan,0.6467322509676665,True
+Membeli buku catatan keuangan kedai,Lain-lain,Lain-lain,0.5212102855733466,True
+Membeli sendok plastik untuk soto,Perlengkapan,Perlengkapan,0.5637242599524473,True
+Membayar biaya pengurusan dokumen usaha,Lain-lain,Lain-lain,0.5254135348130577,True
+Membeli cairan pembersih lantai,Kebersihan,Kebersihan,0.813659828260431,True
+Membayar biaya air bulanan kedai,Operasional,Operasional,0.6658569131705411,True
+Membayar ongkos transportasi belanja bulanan,Transportasi,Transportasi,0.7122173073401815,True
+Membayar biaya cetak formulir usaha,Lain-lain,Lain-lain,0.5654532587894948,True
+Membayar biaya transportasi untuk membeli telur,Transportasi,Transportasi,0.3170478638317636,True
+Membeli cairan pembersih toilet,Kebersihan,Kebersihan,0.7539057071351053,True
+Membeli cairan pembersih wastafel,Kebersihan,Kebersihan,0.7818679631336451,True
+Membeli perlengkapan pendukung kegiatan memasak,Operasional,Operasional,0.3414141989972992,True
+Membayar ongkos kirim bahan masakan dari pasar,Transportasi,Transportasi,0.8458771877288941,True
+Membeli alat tulis untuk mencatat kasbon,Lain-lain,Lain-lain,0.5333086604931921,True
+Membayar ongkos perjalanan ke toko grosir,Transportasi,Transportasi,0.6658923538815709,True
+Membayar iuran bulanan tempat usaha,Operasional,Operasional,0.4129102863751257,True
+Mengisi ulang air galon untuk kedai,Operasional,Operasional,0.4927825541719388,True
+Membayar ongkos pengiriman gas LPG,Transportasi,Transportasi,0.6764751839084768,True
+Membeli lap untuk membersihkan kompor,Kebersihan,Kebersihan,0.552642644178882,True
+Membeli regulator gas untuk dapur,Operasional,Operasional,0.5031300469339468,True
+Membeli kantong plastik untuk pelanggan,Perlengkapan,Perlengkapan,0.7015953819122378,True
+Membayar jasa kurir mengantar kebutuhan dapur,Transportasi,Transportasi,0.3963216509454008,True
+Membeli wadah minuman untuk dibawa pulang,Perlengkapan,Perlengkapan,0.4433759106798901,True
+Membayar biaya penggantian regulator LPG,Operasional,Operasional,0.4940632794803676,True
+Membeli tinta printer untuk nota,Lain-lain,Lain-lain,0.429180352652517,True

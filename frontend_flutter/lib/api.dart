@@ -15,6 +15,13 @@ String rp(num n) {
   return '${n < 0 ? '-' : ''}Rp $b';
 }
 
+class AuthException implements Exception {
+  final String message;
+  AuthException([this.message = 'Sesi telah berakhir, silakan login kembali']);
+  @override
+  String toString() => message;
+}
+
 class Api {
   static Future<Map<String, String>> _h() async {
     final p = await SharedPreferences.getInstance();
@@ -25,26 +32,81 @@ class Api {
   }
 
   static dynamic _cek(http.Response r) {
-    final body = jsonDecode(r.body);
-    if (r.statusCode >= 400) throw Exception(body['message'] ?? 'Terjadi kesalahan');
+    dynamic body;
+    try {
+      body = jsonDecode(r.body);
+    } catch (_) {
+      if (r.statusCode == 401) throw AuthException();
+      throw Exception('Server mengembalikan respon tidak valid (${r.statusCode})');
+    }
+
+    if (r.statusCode == 401) {
+      throw AuthException(body is Map && body['message'] != null ? body['message'] : 'Belum login');
+    }
+    if (r.statusCode >= 400) {
+      throw Exception(body is Map && body['message'] != null ? body['message'] : 'Terjadi kesalahan (${r.statusCode})');
+    }
     return body;
   }
 
-  static Future<dynamic> get(String path) async =>
-      _cek(await http.get(Uri.parse('$baseUrl$path'), headers: await _h()));
+  static Future<dynamic> get(String path) async {
+    try {
+      return _cek(await http.get(Uri.parse('$baseUrl$path'), headers: await _h()));
+    } on AuthException {
+      rethrow;
+    } catch (e) {
+      if (e.toString().contains('Failed to parse URL') || e.toString().contains('ClientException')) {
+        throw Exception('Gagal terhubung ke server backend di $baseUrl. Pastikan server sudah dijalankan.');
+      }
+      rethrow;
+    }
+  }
 
-  static Future<dynamic> post(String path, Map body) async => _cek(await http.post(
-      Uri.parse('$baseUrl$path'), headers: await _h(), body: jsonEncode(body)));
+  static Future<dynamic> post(String path, Map body) async {
+    try {
+      return _cek(await http.post(
+        Uri.parse('$baseUrl$path'),
+        headers: await _h(),
+        body: jsonEncode(body),
+      ));
+    } on AuthException {
+      rethrow;
+    } catch (e) {
+      if (e.toString().contains('Failed to parse URL') || e.toString().contains('ClientException')) {
+        throw Exception('Gagal terhubung ke server backend di $baseUrl. Pastikan server sudah dijalankan.');
+      }
+      rethrow;
+    }
+  }
 
-  static Future<dynamic> patch(String path) async =>
-      _cek(await http.patch(Uri.parse('$baseUrl$path'), headers: await _h()));
+  static Future<dynamic> patch(String path) async {
+    try {
+      return _cek(await http.patch(Uri.parse('$baseUrl$path'), headers: await _h()));
+    } on AuthException {
+      rethrow;
+    } catch (e) {
+      if (e.toString().contains('Failed to parse URL') || e.toString().contains('ClientException')) {
+        throw Exception('Gagal terhubung ke server backend di $baseUrl. Pastikan server sudah dijalankan.');
+      }
+      rethrow;
+    }
+  }
 
   static Future<dynamic> postFoto(String path, Map<String, String> fields, String? fotoPath) async {
-    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
-    req.headers.addAll(await _h());
-    req.headers.remove('Content-Type');
-    req.fields.addAll(fields);
-    if (fotoPath != null) req.files.add(await http.MultipartFile.fromPath('foto', fotoPath));
-    return _cek(await http.Response.fromStream(await req.send()));
+    try {
+      final req = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
+      req.headers.addAll(await _h());
+      req.headers.remove('Content-Type');
+      req.fields.addAll(fields);
+      if (fotoPath != null) req.files.add(await http.MultipartFile.fromPath('foto', fotoPath));
+      return _cek(await http.Response.fromStream(await req.send()));
+    } on AuthException {
+      rethrow;
+    } catch (e) {
+      if (e.toString().contains('Failed to parse URL') || e.toString().contains('ClientException')) {
+        throw Exception('Gagal terhubung ke server backend di $baseUrl. Pastikan server sudah dijalankan.');
+      }
+      rethrow;
+    }
   }
 }
