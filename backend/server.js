@@ -73,9 +73,9 @@ app.post("/api/pengeluaran/klasifikasi", async (req, res) => {
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000); // 3 detik timeout
-
-    const aiRes = await fetch("http://127.0.0.1:8000/predict", {
+    const timeout = setTimeout(() => controller.abort(), 15000); // 15 detik untuk cold-start cloud
+    const aiBaseUrl = (process.env.AI_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+    const aiRes = await fetch(`${aiBaseUrl}/predict`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ keterangan: keterangan.trim() }),
